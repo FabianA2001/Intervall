@@ -94,13 +94,13 @@ fun TimerScreen(navController: NavController, secondsListString: String?) {
 
     // ViewModel in MainActivity registrieren und PiP-Callback setzen
     DisposableEffect(viewModel) {
-        MainActivity.setTimerViewModel(viewModel)
-        MainActivity.setPipModeCallback { isInPip ->
+        activity?.bindTimerViewModel(viewModel)
+        activity?.setPipModeCallback { isInPip ->
             isInPipMode = isInPip
         }
         onDispose {
-            MainActivity.setTimerViewModel(null)
-            MainActivity.setPipModeCallback(null)
+            activity?.bindTimerViewModel(null)
+            activity?.setPipModeCallback(null)
         }
     }
 

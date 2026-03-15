@@ -31,23 +31,21 @@ class MainActivity : ComponentActivity() {
 
     companion object {
         const val ACTION_TOGGLE_TIMER = "com.intervall.ACTION_TOGGLE_TIMER"
-        private var currentTimerViewModel: TimerViewModel? = null
-        private var pipModeCallback: ((Boolean) -> Unit)? = null
+    }
 
-        fun setTimerViewModel(viewModel: TimerViewModel?) {
-            currentTimerViewModel = viewModel
-        }
+    private var currentTimerViewModel: TimerViewModel? = null
+    private var pipModeCallback: ((Boolean) -> Unit)? = null
 
-        fun getTimerViewModel(): TimerViewModel? = currentTimerViewModel
+    fun bindTimerViewModel(viewModel: TimerViewModel?) {
+        currentTimerViewModel = viewModel
+    }
 
-        fun setPipModeCallback(callback: ((Boolean) -> Unit)?) {
-            pipModeCallback = callback
-        }
+    fun setPipModeCallback(callback: ((Boolean) -> Unit)?) {
+        pipModeCallback = callback
     }
 
     private val timerReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent?) {
-            println("Hallo Test")
             if (intent?.action == ACTION_TOGGLE_TIMER) {
                 currentTimerViewModel?.toggleRunning()
             }
@@ -86,13 +84,6 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    override fun onDestroy() {
-        super.onDestroy()
-        println("HalloEnde")
-        unregisterReceiver(timerReceiver)
-        currentTimerViewModel = null
-        pipModeCallback = null
-    }
 
     override fun onPictureInPictureModeChanged(
         isInPictureInPictureMode: Boolean,
