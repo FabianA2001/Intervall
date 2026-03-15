@@ -170,7 +170,10 @@ fun TimerScreen(navController: NavController, secondsListString: String?) {
                     .fillMaxWidth()
                     .padding(20.dp)
             ) {
-                Text(if (isRunning) "Pause Timer" else "Start Timer")
+                Text(
+                    if (isRunning) "Pause Timer" else "Start Timer",
+                    style = MaterialTheme.typography.bodyLarge
+                )
             }
             Button(
                 onClick = {
@@ -180,7 +183,7 @@ fun TimerScreen(navController: NavController, secondsListString: String?) {
                     .fillMaxWidth()
                     .padding(20.dp)
             ) {
-                Text("Start PiP")
+                Text("Start PiP", style = MaterialTheme.typography.bodyLarge)
             }
             Button(
                 onClick = {
@@ -190,7 +193,7 @@ fun TimerScreen(navController: NavController, secondsListString: String?) {
                     .fillMaxWidth()
                     .padding(20.dp)
             ) {
-                Text("Exit Timer")
+                Text("Exit Timer", style = MaterialTheme.typography.bodyLarge)
             }
         }
     }

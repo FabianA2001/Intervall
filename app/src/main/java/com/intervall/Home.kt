@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
-import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -25,15 +24,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import com.intervall.ui.theme.IntervallTheme
 import kotlinx.coroutines.launch
 
 
@@ -135,9 +129,9 @@ fun Home(navController: NavController) {
             },
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(32.dp)
+                .padding(40.dp)
         ) {
-            Text("Starte Timer")
+            Text("Starte Timer", style = MaterialTheme.typography.bodyLarge)
         }
     }
 }
@@ -166,8 +160,7 @@ fun AmountInput(
 
         Text(
             text = name,
-            fontSize = 20.sp,
-            fontWeight = FontWeight.Bold,
+            style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onBackground
         )
         Spacer(modifier = Modifier.height(10.dp))
@@ -220,8 +213,7 @@ fun TimeInput(
 
         Text(
             text = name,
-            fontSize = 20.sp,
-            fontWeight = FontWeight.Bold,
+            style = MaterialTheme.typography.titleMedium,
         )
         Spacer(modifier = Modifier.height(10.dp))
         Row(
@@ -241,7 +233,7 @@ fun TimeInput(
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             )
 
-            Text(":", fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            Text(":", style = MaterialTheme.typography.titleMedium)
 
             OutlinedTextField(
                 value = seconds,
