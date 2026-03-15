@@ -1,5 +1,6 @@
 package com.intervall
 
+import android.media.MediaPlayer
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -43,6 +44,7 @@ class TimerViewModel(_secondsList: ArrayList<Int>) : ViewModel() {
     val isRunning = _isRunning.asStateFlow()
     private val _indexSeconds = MutableStateFlow(0)
     val indexSeconds = _indexSeconds.asStateFlow()
+
 
     private val _seconds = MutableStateFlow(secondsList[_indexSeconds.value])
     val seconds = _seconds.asStateFlow()
@@ -107,6 +109,8 @@ fun TimerScreen(navController: NavController, secondsListString: String?) {
     val isRunning by viewModel.isRunning.collectAsState()
     val seconds by viewModel.seconds.collectAsState()
 
+    val mMediaPlayer = MediaPlayer.create(LocalContext.current, R.raw.notification)
+
     // PiP-Parameter aktualisieren wenn sich der Running-State ändert
     LaunchedEffect(isRunning) {
         activity?.updatePipParams(isRunning)
@@ -119,6 +123,7 @@ fun TimerScreen(navController: NavController, secondsListString: String?) {
             viewModel.reduceSeconds(1)
             if (seconds <= 1) {
                 viewModel.nextSeconds()
+                mMediaPlayer.start()
             }
         }
     }
