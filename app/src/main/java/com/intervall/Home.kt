@@ -16,7 +16,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -28,7 +27,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import kotlinx.coroutines.launch
 
 
 class TimeData {
@@ -37,6 +35,27 @@ class TimeData {
     private var pause: Int = 0
     private var anzahl: Int = 0
     private var auslaufen: Int = 0
+
+    fun aufwaermen(): Int {
+        return aufwaermen
+    }
+
+    fun interval(): Int {
+        return interval
+    }
+
+    fun pause(): Int {
+
+        return pause
+    }
+
+    fun anzahl(): Int {
+        return anzahl
+    }
+
+    fun auslaufen(): Int {
+        return auslaufen
+    }
 
     fun setAufwaermen(seconds: Int) {
         aufwaermen = seconds
@@ -68,13 +87,14 @@ class TimeData {
             if (interval > 0) {
                 list.add(interval)
             }
-            if (pause > 0) {
+            if (pause > 0 && i != anzahl) {
                 list.add(pause)
             }
         }
         if (auslaufen > 0) {
             list.add(auslaufen)
         }
+        println(list)
         return list
     }
 }
@@ -83,14 +103,8 @@ class TimeData {
 @Composable
 fun Home(navController: NavController) {
     val context = LocalContext.current
-    val settingsRepository = remember { SettingsRepository(context) }
     val scope = rememberCoroutineScope()
 
-    val aufwaermen by settingsRepository.aufwaermen.collectAsState(initial = 600)
-    val interval by settingsRepository.interval.collectAsState(initial = 120)
-    val pause by settingsRepository.pause.collectAsState(initial = 180)
-    val anzahl by settingsRepository.anzahl.collectAsState(initial = 4)
-    val auslaufen by settingsRepository.auslaufen.collectAsState(initial = 600)
 
     val timeData = TimeData()
 
@@ -101,25 +115,20 @@ fun Home(navController: NavController) {
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Spacer(modifier = Modifier.height(32.dp))
-        TimeInput("Aufwärmen", defaultSec = aufwaermen) {
+        TimeInput("Aufwärmen", defaultSec = timeData.aufwaermen()) {
             timeData.setAufwaermen(it)
-            scope.launch { settingsRepository.saveAufwaermen(it) }
         }
-        TimeInput("Intervall", defaultSec = interval) {
+        TimeInput("Intervall", defaultSec = timeData.interval()) {
             timeData.setInterval(it)
-            scope.launch { settingsRepository.saveInterval(it) }
         }
-        TimeInput("Pause", defaultSec = pause) {
+        TimeInput("Pause", defaultSec = timeData.pause()) {
             timeData.setPause(it)
-            scope.launch { settingsRepository.savePause(it) }
         }
-        AmountInput("Anzahl", defaultAmount = anzahl) {
+        AmountInput("Anzahl", defaultAmount = timeData.anzahl()) {
             timeData.setAnzahl(it)
-            scope.launch { settingsRepository.saveAnzahl(it) }
         }
-        TimeInput("Auslaufen", defaultSec = auslaufen) {
+        TimeInput("Auslaufen", defaultSec = timeData.auslaufen()) {
             timeData.setAuslaufen(it)
-            scope.launch { settingsRepository.saveAuslaufen(it) }
         }
         Button(
             onClick = {
