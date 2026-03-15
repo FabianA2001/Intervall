@@ -1,6 +1,11 @@
 package com.intervall
 
+import android.content.Context
+import android.media.AudioAttributes
+import android.media.AudioFocusRequest
+import android.media.AudioManager
 import android.media.MediaPlayer
+import android.os.Build
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -80,6 +85,7 @@ class TimerViewModelFactory(private val secondsList: ArrayList<Int>) : ViewModel
 @Composable
 fun TimerScreen(navController: NavController, secondsListString: String?) {
     val context = LocalContext.current
+    val appContext = context.applicationContext
     val activity = context as? MainActivity
     var showExitDialog by remember { mutableStateOf(false) }
     var isInPipMode by remember { mutableStateOf(false) }
@@ -109,7 +115,45 @@ fun TimerScreen(navController: NavController, secondsListString: String?) {
     val isRunning by viewModel.isRunning.collectAsState()
     val seconds by viewModel.seconds.collectAsState()
 
-    val mMediaPlayer = MediaPlayer.create(LocalContext.current, R.raw.notification)
+    val mMediaPlayer = remember { MediaPlayer.create(appContext, R.raw.notification) }
+    val audioManager = remember {
+        appContext.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+    }
+    val audioFocusChangeListener = remember {
+        AudioManager.OnAudioFocusChangeListener { }
+    }
+    val audioFocusRequest = remember {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
+                .setAudioAttributes(
+                    AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_NOTIFICATION_EVENT)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                        .build()
+                )
+                .setOnAudioFocusChangeListener(audioFocusChangeListener)
+                .build()
+        } else {
+            null
+        }
+    }
+
+    DisposableEffect(mMediaPlayer, audioManager, audioFocusChangeListener, audioFocusRequest) {
+        mMediaPlayer.setAudioAttributes(
+            AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_NOTIFICATION_EVENT)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .build()
+        )
+        mMediaPlayer.setOnCompletionListener {
+            abandonMayDuckAudioFocus(audioManager, audioFocusRequest, audioFocusChangeListener)
+        }
+
+        onDispose {
+            mMediaPlayer.release()
+            abandonMayDuckAudioFocus(audioManager, audioFocusRequest, audioFocusChangeListener)
+        }
+    }
 
     // PiP-Parameter aktualisieren wenn sich der Running-State ändert
     LaunchedEffect(isRunning) {
@@ -123,7 +167,10 @@ fun TimerScreen(navController: NavController, secondsListString: String?) {
             viewModel.reduceSeconds(1)
             if (seconds <= 1) {
                 viewModel.nextSeconds()
-                mMediaPlayer.start()
+                if (requestMayDuckAudioFocus(audioManager, audioFocusRequest, audioFocusChangeListener)) {
+                    mMediaPlayer.seekTo(0)
+                    mMediaPlayer.start()
+                }
             }
         }
     }
@@ -243,5 +290,35 @@ private fun formatTime(seconds: Int): String {
         String.format(Locale.getDefault(), "%02d:%02d:%02d", hours, minutes, secs)
     } else {
         String.format(Locale.getDefault(), "%02d:%02d", minutes, secs)
+    }
+}
+
+private fun requestMayDuckAudioFocus(
+    audioManager: AudioManager,
+    audioFocusRequest: AudioFocusRequest?,
+    audioFocusChangeListener: AudioManager.OnAudioFocusChangeListener
+): Boolean {
+    return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && audioFocusRequest != null) {
+        audioManager.requestAudioFocus(audioFocusRequest) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+    } else {
+        @Suppress("DEPRECATION")
+        audioManager.requestAudioFocus(
+            audioFocusChangeListener,
+            AudioManager.STREAM_MUSIC,
+            AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK
+        ) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+    }
+}
+
+private fun abandonMayDuckAudioFocus(
+    audioManager: AudioManager,
+    audioFocusRequest: AudioFocusRequest?,
+    audioFocusChangeListener: AudioManager.OnAudioFocusChangeListener
+) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && audioFocusRequest != null) {
+        audioManager.abandonAudioFocusRequest(audioFocusRequest)
+    } else {
+        @Suppress("DEPRECATION")
+        audioManager.abandonAudioFocus(audioFocusChangeListener)
     }
 }
