@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -24,7 +25,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -97,45 +100,44 @@ fun Home(navController: NavController) {
 
     val timeData = TimeData()
 
-    IntervallTheme {
-        Column(
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize(),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Spacer(modifier = Modifier.height(32.dp))
+        TimeInput("Aufwärmen", defaultSec = aufwaermen) {
+            timeData.setAufwaermen(it)
+            scope.launch { settingsRepository.saveAufwaermen(it) }
+        }
+        TimeInput("Intervall", defaultSec = interval) {
+            timeData.setInterval(it)
+            scope.launch { settingsRepository.saveInterval(it) }
+        }
+        TimeInput("Pause", defaultSec = pause) {
+            timeData.setPause(it)
+            scope.launch { settingsRepository.savePause(it) }
+        }
+        AmountInput("Anzahl", defaultAmount = anzahl) {
+            timeData.setAnzahl(it)
+            scope.launch { settingsRepository.saveAnzahl(it) }
+        }
+        TimeInput("Auslaufen", defaultSec = auslaufen) {
+            timeData.setAuslaufen(it)
+            scope.launch { settingsRepository.saveAuslaufen(it) }
+        }
+        Button(
+            onClick = {
+                val secondsList = timeData.getSecondsList()
+                val listString = secondsList.joinToString(",")
+                navController.navigate("timer/$listString")
+            },
             modifier = Modifier
-                .fillMaxSize(),
-            horizontalAlignment = Alignment.CenterHorizontally
+                .fillMaxWidth()
+                .padding(32.dp)
         ) {
-            Spacer(modifier = Modifier.height(32.dp))
-            TimeInput("Aufwärmen", defaultSec = aufwaermen) {
-                timeData.setAufwaermen(it)
-                scope.launch { settingsRepository.saveAufwaermen(it) }
-            }
-            TimeInput("Intervall", defaultSec = interval) {
-                timeData.setInterval(it)
-                scope.launch { settingsRepository.saveInterval(it) }
-            }
-            TimeInput("Pause", defaultSec = pause) {
-                timeData.setPause(it)
-                scope.launch { settingsRepository.savePause(it) }
-            }
-            AmountInput("Anzahl", defaultAmount = anzahl) {
-                timeData.setAnzahl(it)
-                scope.launch { settingsRepository.saveAnzahl(it) }
-            }
-            TimeInput("Auslaufen", defaultSec = auslaufen) {
-                timeData.setAuslaufen(it)
-                scope.launch { settingsRepository.saveAuslaufen(it) }
-            }
-            Button(
-                onClick = {
-                    val secondsList = timeData.getSecondsList()
-                    val listString = secondsList.joinToString(",")
-                    navController.navigate("timer/$listString")
-                },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(32.dp)
-            ) {
-                Text("Starte Timer")
-            }
+            Text("Starte Timer")
         }
     }
 }
@@ -210,6 +212,8 @@ fun TimeInput(
         onTimeChange(min * 60 + sec)
     }
 
+
+
     Column(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -218,7 +222,6 @@ fun TimeInput(
             text = name,
             fontSize = 20.sp,
             fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onBackground
         )
         Spacer(modifier = Modifier.height(10.dp))
         Row(
@@ -235,10 +238,10 @@ fun TimeInput(
                 label = { Text("Minuten") },
                 modifier = Modifier.width(100.dp),
                 singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             )
 
-            Text(":")
+            Text(":", fontSize = 20.sp, fontWeight = FontWeight.Bold)
 
             OutlinedTextField(
                 value = seconds,
