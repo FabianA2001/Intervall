@@ -138,9 +138,32 @@ fun Home(navController: NavController) {
             },
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(40.dp)
+                .padding(20.dp)
         ) {
             Text("Starte Timer", style = MaterialTheme.typography.bodyLarge)
+        }
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Button(
+                onClick = {
+                },
+                modifier = Modifier
+                    .weight(1f)
+            ) {
+                Text("Save Profile", style = MaterialTheme.typography.bodyMedium)
+            }
+            Button(
+                onClick = {
+                },
+                modifier = Modifier
+                    .weight(1f)
+            ) {
+                Text("Load Profile", style = MaterialTheme.typography.bodyMedium)
+            }
         }
     }
 }

@@ -18,4 +18,9 @@ val Typography = Typography(
         fontWeight = FontWeight.Bold,
         fontSize = 25.sp,
     ),
+    bodyMedium = TextStyle(
+        fontFamily = FontFamily.Default,
+        fontWeight = FontWeight.Bold,
+        fontSize = 18.sp,
+    ),
 )
