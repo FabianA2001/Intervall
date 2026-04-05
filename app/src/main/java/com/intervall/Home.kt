@@ -10,16 +10,17 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,84 +30,14 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 
 
-class TimeData {
-    private var aufwaermen: Int = 0
-    private var interval: Int = 0
-    private var pause: Int = 0
-    private var anzahl: Int = 0
-    private var auslaufen: Int = 0
-
-    fun aufwaermen(): Int {
-        return aufwaermen
-    }
-
-    fun interval(): Int {
-        return interval
-    }
-
-    fun pause(): Int {
-
-        return pause
-    }
-
-    fun anzahl(): Int {
-        return anzahl
-    }
-
-    fun auslaufen(): Int {
-        return auslaufen
-    }
-
-    fun setAufwaermen(seconds: Int) {
-        aufwaermen = seconds
-        return
-    }
-
-    fun setInterval(seconds: Int) {
-        interval = seconds
-    }
-
-    fun setPause(seconds: Int) {
-        pause = seconds
-    }
-
-    fun setAnzahl(amount: Int) {
-        anzahl = amount
-    }
-
-    fun setAuslaufen(seconds: Int) {
-        auslaufen = seconds
-    }
-
-    fun getSecondsList(): List<Int> {
-        val list = mutableListOf<Int>()
-        if (aufwaermen > 0) {
-            list.add(aufwaermen)
-        }
-        for (i in 1..anzahl) {
-            if (interval > 0) {
-                list.add(interval)
-            }
-            if (pause > 0 && i != anzahl) {
-                list.add(pause)
-            }
-        }
-        if (auslaufen > 0) {
-            list.add(auslaufen)
-        }
-        println(list)
-        return list
-    }
-}
-
-
 @Composable
 fun Home(navController: NavController) {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
+    val context = LocalContext.current.applicationContext
+    val classTimeData = remember { ClassTimeData() }
+    var showSaveDialog by remember { mutableStateOf(false) }
+    var profileName by remember { mutableStateOf("") }
 
 
-    val timeData = TimeData()
 
 
     Column(
@@ -115,24 +46,24 @@ fun Home(navController: NavController) {
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Spacer(modifier = Modifier.height(32.dp))
-        TimeInput("Aufwärmen", defaultSec = timeData.aufwaermen()) {
-            timeData.setAufwaermen(it)
+        TimeInput("Aufwärmen", defaultSec = classTimeData.aufwaermen()) {
+            classTimeData.setAufwaermen(it)
         }
-        TimeInput("Intervall", defaultSec = timeData.interval()) {
-            timeData.setInterval(it)
+        TimeInput("Intervall", defaultSec = classTimeData.interval()) {
+            classTimeData.setInterval(it)
         }
-        TimeInput("Pause", defaultSec = timeData.pause()) {
-            timeData.setPause(it)
+        TimeInput("Pause", defaultSec = classTimeData.pause()) {
+            classTimeData.setPause(it)
         }
-        AmountInput("Anzahl", defaultAmount = timeData.anzahl()) {
-            timeData.setAnzahl(it)
+        AmountInput("Anzahl", defaultAmount = classTimeData.anzahl()) {
+            classTimeData.setAnzahl(it)
         }
-        TimeInput("Auslaufen", defaultSec = timeData.auslaufen()) {
-            timeData.setAuslaufen(it)
+        TimeInput("Auslaufen", defaultSec = classTimeData.auslaufen()) {
+            classTimeData.setAuslaufen(it)
         }
         Button(
             onClick = {
-                val secondsList = timeData.getSecondsList()
+                val secondsList = classTimeData.getSecondsList()
                 val listString = secondsList.joinToString(",")
                 navController.navigate("timer/$listString")
             },
@@ -150,6 +81,8 @@ fun Home(navController: NavController) {
         ) {
             Button(
                 onClick = {
+                    profileName = ""
+                    showSaveDialog = true
                 },
                 modifier = Modifier
                     .weight(1f)
@@ -158,12 +91,52 @@ fun Home(navController: NavController) {
             }
             Button(
                 onClick = {
+                    println("Profile:")
+                    println(getAllProfiles(context)[0].aufwaermen())
                 },
                 modifier = Modifier
                     .weight(1f)
             ) {
                 Text("Load Profile", style = MaterialTheme.typography.bodyMedium)
             }
+        }
+
+        if (showSaveDialog) {
+            AlertDialog(
+                onDismissRequest = { showSaveDialog = false },
+                title = { Text("Profil speichern") },
+                text = {
+                    OutlinedTextField(
+                        value = profileName,
+                        onValueChange = { profileName = it },
+                        label = {
+                            Text(
+                                "Profilname",
+                                style = MaterialTheme.typography.titleMedium
+                            )
+                        },
+                        singleLine = true,
+                    )
+                },
+                confirmButton = {
+                    TextButton(
+                        onClick = {
+                            val trimmedName = profileName.trim()
+                            val storableString = classTimeData.getStorableString(trimmedName)
+                            saveProfile(context, storableString)
+                            showSaveDialog = false
+                        },
+                        enabled = profileName.trim().isNotEmpty()
+                    ) {
+                        Text("Speichern")
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showSaveDialog = false }) {
+                        Text("Abbrechen")
+                    }
+                }
+            )
         }
     }
 }
