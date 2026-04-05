@@ -153,6 +153,7 @@ fun MainScreen() {
         startDestination = "home"
     ) {
         composable("home") { Home(navController) }
+        composable("profiles") { ProfileScreen(navController) }
         composable(
             route = "timer/{secondsList}",
             arguments = listOf(

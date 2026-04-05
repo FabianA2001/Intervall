@@ -40,3 +40,13 @@ fun getAllProfiles(context: Context): List<ClassTimeData> {
 
     return profiles
 }
+
+fun getAllProfileDataStrings(context: Context): List<String> {
+    return context.filesDir.listFiles()
+        ?.asSequence()
+        ?.filter { it.isFile && it.name.endsWith(PROFILE_FILE_EXTENSION) }
+        ?.map { it.readText() }
+        ?.filter { ClassTimeData.fromStorableString(it) != null }
+        ?.toList()
+        ?: emptyList()
+}

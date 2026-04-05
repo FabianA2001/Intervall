@@ -76,7 +76,7 @@ class ClassTimeData {
         fun fromStorableString(data: String): ClassTimeData? {
             val parts = data.split(";")
             if (parts.size != 6) {
-                
+
                 return null
             }
 

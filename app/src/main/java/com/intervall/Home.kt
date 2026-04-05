@@ -33,7 +33,7 @@ import androidx.navigation.NavController
 @Composable
 fun Home(navController: NavController) {
     val context = LocalContext.current.applicationContext
-    val classTimeData = remember { ClassTimeData() }
+    val ClassTimeData = remember { ClassTimeData() }
     var showSaveDialog by remember { mutableStateOf(false) }
     var profileName by remember { mutableStateOf("") }
 
@@ -46,24 +46,24 @@ fun Home(navController: NavController) {
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Spacer(modifier = Modifier.height(32.dp))
-        TimeInput("Aufwärmen", defaultSec = classTimeData.aufwaermen()) {
-            classTimeData.setAufwaermen(it)
+        TimeInput("Aufwärmen", defaultSec = ClassTimeData.aufwaermen()) {
+            ClassTimeData.setAufwaermen(it)
         }
-        TimeInput("Intervall", defaultSec = classTimeData.interval()) {
-            classTimeData.setInterval(it)
+        TimeInput("Intervall", defaultSec = ClassTimeData.interval()) {
+            ClassTimeData.setInterval(it)
         }
-        TimeInput("Pause", defaultSec = classTimeData.pause()) {
-            classTimeData.setPause(it)
+        TimeInput("Pause", defaultSec = ClassTimeData.pause()) {
+            ClassTimeData.setPause(it)
         }
-        AmountInput("Anzahl", defaultAmount = classTimeData.anzahl()) {
-            classTimeData.setAnzahl(it)
+        AmountInput("Anzahl", defaultAmount = ClassTimeData.anzahl()) {
+            ClassTimeData.setAnzahl(it)
         }
-        TimeInput("Auslaufen", defaultSec = classTimeData.auslaufen()) {
-            classTimeData.setAuslaufen(it)
+        TimeInput("Auslaufen", defaultSec = ClassTimeData.auslaufen()) {
+            ClassTimeData.setAuslaufen(it)
         }
         Button(
             onClick = {
-                val secondsList = classTimeData.getSecondsList()
+                val secondsList = ClassTimeData.getSecondsList()
                 val listString = secondsList.joinToString(",")
                 navController.navigate("timer/$listString")
             },
@@ -91,8 +91,7 @@ fun Home(navController: NavController) {
             }
             Button(
                 onClick = {
-                    println("Profile:")
-                    println(getAllProfiles(context)[0].aufwaermen())
+                    navController.navigate("profiles")
                 },
                 modifier = Modifier
                     .weight(1f)
@@ -122,7 +121,7 @@ fun Home(navController: NavController) {
                     TextButton(
                         onClick = {
                             val trimmedName = profileName.trim()
-                            val storableString = classTimeData.getStorableString(trimmedName)
+                            val storableString = ClassTimeData.getStorableString(trimmedName)
                             saveProfile(context, storableString)
                             showSaveDialog = false
                         },
