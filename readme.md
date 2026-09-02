@@ -23,12 +23,12 @@ Während der Timer läuft, kann er zusätzlich im **Picture-in-Picture-Modus** a
 
 ### Zeiten auswählen
 
-![Auswahl der Intervallzeiten](readme_data/image-1.jpeg)
+<img src="readme_data/image-1.jpeg" alt="Auswahl der Intervallzeiten" width="300">
 
 ### Profile verwalten
 
-![Gespeicherte Timerprofile](readme_data/image-2.jpeg)
+<img src="readme_data/image-2.jpeg" alt="Gespeicherte Timerprofile" width="300">
 
 ### Timer im Picture-in-Picture-Modus
 
-![Timer im Picture-in-Picture-Modus](readme_data/image-3.jpeg)
+<img src="readme_data/image-3.jpeg" alt="Timer im Picture-in-Picture-Modus" width="300">
