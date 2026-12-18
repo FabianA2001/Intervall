@@ -3,11 +3,13 @@ package de.fabian.intervall
 import android.content.Context
 import androidx.datastore.preferences.preferencesDataStore
 import de.fabian.intervall.data.AppPreferences
+import de.fabian.intervall.data.EditorStore
 import de.fabian.intervall.data.IntervallDatabase
 import de.fabian.intervall.data.ProfileRepository
+import de.fabian.intervall.data.WorkoutLauncher
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 
 private val Context.dataStore by preferencesDataStore(name = "settings")
 
@@ -15,10 +17,14 @@ private val Context.dataStore by preferencesDataStore(name = "settings")
 class AppContainer(context: Context) {
     val appContext: Context = context.applicationContext
 
-    /** Scope für Arbeit, die einen Bildschirm überdauern soll (z. B. Speichern beim Start). */
+    /** Scope für Arbeit, die einen Bildschirm überdauern soll. */
     val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     private val database by lazy { IntervallDatabase.create(appContext) }
     val profiles by lazy { ProfileRepository(database.profileDao()) }
     val preferences by lazy { AppPreferences(appContext.dataStore) }
+    val editor by lazy { EditorStore(preferences, appScope) }
+    val launcher by lazy {
+        WorkoutLauncher(profiles, preferences, appScope) { _, _ -> /* Timer-Service folgt in Meilenstein 5 */ }
+    }
 }
