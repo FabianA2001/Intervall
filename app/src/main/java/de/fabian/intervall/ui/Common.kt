@@ -172,7 +172,7 @@ fun TimeInputDialog(
                     onValueChange = { new -> if (new.length <= 2 && new.all(Char::isDigit)) minutes = new },
                     label = { Text("Min") },
                     singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.width(96.dp),
                 )
                 Text(":", style = MaterialTheme.typography.headlineSmall)
@@ -183,7 +183,7 @@ fun TimeInputDialog(
                     },
                     label = { Text("Sek") },
                     singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.width(96.dp),
                 )
             }
