@@ -7,6 +7,7 @@ import de.fabian.intervall.data.EditorStore
 import de.fabian.intervall.data.IntervallDatabase
 import de.fabian.intervall.data.ProfileRepository
 import de.fabian.intervall.data.WorkoutLauncher
+import de.fabian.intervall.service.TimerController
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -24,7 +25,6 @@ class AppContainer(context: Context) {
     val profiles by lazy { ProfileRepository(database.profileDao()) }
     val preferences by lazy { AppPreferences(appContext.dataStore) }
     val editor by lazy { EditorStore(preferences, appScope) }
-    val launcher by lazy {
-        WorkoutLauncher(profiles, preferences, appScope) { _, _ -> /* Timer-Service folgt in Meilenstein 5 */ }
-    }
+    val timer by lazy { TimerController(appContext) }
+    val launcher by lazy { WorkoutLauncher(profiles, preferences, appScope, timer::start) }
 }
