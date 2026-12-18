@@ -1,6 +1,5 @@
 package de.fabian.intervall.ui.settings
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -31,13 +30,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.fabian.intervall.BuildConfig
 import de.fabian.intervall.ui.SystemSettings
-import androidx.compose.foundation.selection.toggleable
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -72,19 +69,16 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
                 .verticalScroll(rememberScrollState()),
         ) {
             ListItem(
-                headlineContent = { Text("Ton bei Phasenwechsel") },
+                checked = s.soundEnabled,
+                onCheckedChange = viewModel::setSound,
                 supportingContent = { Text("Über die Medienlautstärke, Musik wird kurz leiser") },
                 leadingContent = { Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = null) },
                 trailingContent = { Switch(checked = s.soundEnabled, onCheckedChange = null) },
-                modifier = Modifier.toggleable(
-                    value = s.soundEnabled,
-                    role = Role.Switch,
-                    onValueChange = viewModel::setSound,
-                ),
-            )
+            ) { Text("Ton bei Phasenwechsel") }
             HorizontalDivider(Modifier.padding(horizontal = 16.dp))
             ListItem(
-                headlineContent = { Text("Akku-Optimierung") },
+                onClick = { SystemSettings.requestIgnoreBatteryOptimizations(context) },
+                enabled = !batteryOk,
                 supportingContent = {
                     Text(
                         if (batteryOk) "Deaktiviert – der Timer läuft zuverlässig im Hintergrund"
@@ -95,20 +89,16 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
                 trailingContent = {
                     if (batteryOk) Icon(Icons.Default.CheckCircle, contentDescription = "OK", tint = Color(0xFF16A34A))
                 },
-                modifier = Modifier.clickable(enabled = !batteryOk) {
-                    SystemSettings.requestIgnoreBatteryOptimizations(context)
-                },
-            )
+            ) { Text("Akku-Optimierung") }
             ListItem(
-                headlineContent = { Text("Autostart & Energiesparmodus") },
+                onClick = { SystemSettings.openAppDetails(context) },
                 supportingContent = {
                     Text("App-Infos öffnen: „Autostart“ erlauben, Energiesparmodus „Keine Einschränkungen“")
                 },
                 leadingContent = { Icon(Icons.Default.Tune, contentDescription = null) },
-                modifier = Modifier.clickable { SystemSettings.openAppDetails(context) },
-            )
+            ) { Text("Autostart & Energiesparmodus") }
             ListItem(
-                headlineContent = { Text("Benachrichtigungen") },
+                onClick = { SystemSettings.openNotificationSettings(context) },
                 supportingContent = {
                     Text(if (notificationsOk) "Erlaubt" else "Aus – Timer ist nicht auf dem Sperrbildschirm sichtbar")
                 },
@@ -116,14 +106,12 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
                 trailingContent = {
                     if (notificationsOk) Icon(Icons.Default.CheckCircle, contentDescription = "OK", tint = Color(0xFF16A34A))
                 },
-                modifier = Modifier.clickable { SystemSettings.openNotificationSettings(context) },
-            )
+            ) { Text("Benachrichtigungen") }
             HorizontalDivider(Modifier.padding(horizontal = 16.dp))
             ListItem(
-                headlineContent = { Text("Version") },
                 supportingContent = { Text(BuildConfig.VERSION_NAME) },
                 leadingContent = { Icon(Icons.Default.Info, contentDescription = null) },
-            )
+            ) { Text("Version") }
         }
     }
 }

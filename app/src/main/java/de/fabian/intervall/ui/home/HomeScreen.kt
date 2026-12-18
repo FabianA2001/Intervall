@@ -48,6 +48,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -56,6 +57,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -391,6 +398,10 @@ private fun SaveDialog(
     var name by rememberSaveable { mutableStateOf("") }
     var error by remember { mutableStateOf<ProfileNameError?>(null) }
     val loaded = editor.profileName
+    val focus = remember { FocusRequester() }
+    // Ohne geladenes Profil ist ein Name das Einzige, was fehlt: direkt fokussieren.
+    LaunchedEffect(Unit) { if (loaded == null) focus.requestFocus() }
+    val submit = { if (name.isNotBlank()) onSaveNew(name) { error = it } }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -410,12 +421,16 @@ private fun SaveDialog(
                     singleLine = true,
                     isError = error != null,
                     supportingText = error?.let { { Text(it.message) } },
-                    modifier = Modifier.fillMaxWidth(),
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = { submit() }),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .focusRequester(focus),
                 )
             }
         },
         confirmButton = {
-            TextButton(onClick = { onSaveNew(name) { error = it } }, enabled = name.isNotBlank()) {
+            TextButton(onClick = submit, enabled = name.isNotBlank()) {
                 Text(if (loaded != null) "Als neu speichern" else "Speichern")
             }
         },

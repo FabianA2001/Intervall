@@ -383,12 +383,19 @@ private fun PipParamsEffect(state: TimerState) {
     DisposableEffect(key) {
         val autoEnter = state is TimerState.Active
         val bounds = android.graphics.Rect().also { activity.window.decorView.getGlobalVisibleRect(it) }
-        runCatching { activity.setPictureInPictureParams(buildPipParams(activity, state, autoEnter, bounds)) }
+        setPipParamsSafely(activity) { buildPipParams(activity, state, autoEnter, bounds) }
         onDispose {
-            runCatching {
-                activity.setPictureInPictureParams(buildPipParams(activity, TimerState.Idle, false, null))
-            }
+            setPipParamsSafely(activity) { buildPipParams(activity, TimerState.Idle, false, null) }
         }
+    }
+}
+
+/** PiP wird nicht von jedem Gerät unterstützt; dann bleibt der Aufruf ohne Wirkung. */
+private inline fun setPipParamsSafely(activity: android.app.Activity, params: () -> android.app.PictureInPictureParams) {
+    try {
+        activity.setPictureInPictureParams(params())
+    } catch (_: IllegalStateException) {
+    } catch (_: IllegalArgumentException) {
     }
 }
 

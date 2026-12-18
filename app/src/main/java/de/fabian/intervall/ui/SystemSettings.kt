@@ -2,6 +2,7 @@ package de.fabian.intervall.ui
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -24,20 +25,28 @@ object SystemSettings {
     fun requestIgnoreBatteryOptimizations(context: Context) {
         val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)
             .setData("package:${context.packageName}".toUri())
-        runCatching { context.startActivity(intent) }.onFailure { openAppDetails(context) }
+        if (!tryStart(context, intent)) openAppDetails(context)
     }
 
     /** App-Infos, u. a. für „Autostart“ und „Energiesparmodus“ unter HyperOS. */
     fun openAppDetails(context: Context) {
         val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
             .setData("package:${context.packageName}".toUri())
-        runCatching { context.startActivity(intent) }
+        tryStart(context, intent)
     }
 
     fun openNotificationSettings(context: Context) {
         val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
             .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
-        runCatching { context.startActivity(intent) }.onFailure { openAppDetails(context) }
+        if (!tryStart(context, intent)) openAppDetails(context)
+    }
+
+    /** Startet eine System-Activity; manche Hersteller-ROMs bieten nicht jede an. */
+    private fun tryStart(context: Context, intent: Intent): Boolean = try {
+        context.startActivity(intent)
+        true
+    } catch (_: ActivityNotFoundException) {
+        false
     }
 
     fun notificationsAllowed(context: Context): Boolean =

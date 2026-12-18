@@ -53,7 +53,11 @@ class ShortcutPublisher(
                 )
             }
         }
-        runCatching { ShortcutManagerCompat.setDynamicShortcuts(context, shortcuts) }
+        try {
+            ShortcutManagerCompat.setDynamicShortcuts(context, shortcuts)
+        } catch (_: IllegalStateException) {
+            // Gerät gesperrt oder Rate-Limit: beim nächsten Wechsel erneut versuchen.
+        }
     }
 
     private fun intent() = Intent(context, MainActivity::class.java)
