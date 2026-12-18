@@ -4,10 +4,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
-import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
@@ -17,12 +17,36 @@ import de.fabian.intervall.ui.home.HomeScreen
 import de.fabian.intervall.ui.home.HomeViewModel
 import de.fabian.intervall.ui.profiles.ProfilesScreen
 import de.fabian.intervall.ui.profiles.ProfilesViewModel
+import de.fabian.intervall.ui.timer.TimerScreen
+import de.fabian.intervall.ui.timer.TimerViewModel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 
+/**
+ * @param timerActive ob beim Erzeugen bereits ein Workout läuft (dann direkt Timer-Bildschirm)
+ * @param openTimerRequests Anfragen, den Timer-Bildschirm zu zeigen (z. B. aus der Benachrichtigung)
+ */
 @Composable
-fun IntervallNavHost(backStack: NavBackStack<NavKey> = rememberNavBackStack(HomeRoute)) {
+fun IntervallNavHost(
+    timerActive: Boolean,
+    openTimerRequests: Flow<Unit> = emptyFlow(),
+    isInPip: Boolean = false,
+) {
+    val initial: Array<NavKey> = if (timerActive) arrayOf(HomeRoute, TimerRoute) else arrayOf(HomeRoute)
+    val backStack = rememberNavBackStack(*initial)
+
     fun openTimer() {
         backStack.removeAll { it != HomeRoute }
         backStack.add(TimerRoute)
+    }
+
+    fun closeTimer() {
+        backStack.removeAll { it == TimerRoute }
+        if (backStack.isEmpty()) backStack.add(HomeRoute)
+    }
+
+    LaunchedEffect(openTimerRequests) {
+        openTimerRequests.collect { if (backStack.lastOrNull() != TimerRoute) openTimer() }
     }
 
     NavDisplay(
@@ -49,7 +73,13 @@ fun IntervallNavHost(backStack: NavBackStack<NavKey> = rememberNavBackStack(Home
                     onStarted = ::openTimer,
                 )
             }
-            entry<TimerRoute> { Placeholder("Timer") }
+            entry<TimerRoute> {
+                TimerScreen(
+                    viewModel = appViewModel { TimerViewModel(it) },
+                    onClose = ::closeTimer,
+                    isInPip = isInPip,
+                )
+            }
             entry<SettingsRoute> { Placeholder("Einstellungen") }
         },
     )

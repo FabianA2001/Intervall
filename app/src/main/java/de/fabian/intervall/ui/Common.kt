@@ -118,8 +118,8 @@ fun StepperRow(
     onIncrement: () -> Unit,
     canDecrement: Boolean,
     canIncrement: Boolean,
-    onValueClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
+    onValueClick: (() -> Unit)? = null,
 ) {
     Row(
         modifier = modifier

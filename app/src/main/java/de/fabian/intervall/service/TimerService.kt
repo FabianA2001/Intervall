@@ -2,6 +2,7 @@ package de.fabian.intervall.service
 
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.os.Build
 import android.os.PowerManager
 import androidx.core.app.ServiceCompat
 import androidx.lifecycle.LifecycleService
@@ -74,7 +75,11 @@ class TimerService : LifecycleService() {
             this,
             TimerNotifications.NOTIFICATION_ID,
             notifications.build(state),
-            ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE,
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
+            } else {
+                0
+            },
         )
         inForeground = true
     }
