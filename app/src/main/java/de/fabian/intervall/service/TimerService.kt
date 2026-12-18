@@ -30,6 +30,7 @@ class TimerService : LifecycleService() {
     private var soundEnabled = true
     private var finishJob: Job? = null
     private var inForeground = false
+    private var lastWakeLockPhase: Pair<Int, Long?>? = null
 
     override fun onCreate() {
         super.onCreate()
@@ -102,7 +103,10 @@ class TimerService : LifecycleService() {
         when (state) {
             is TimerState.Active -> {
                 if (state.isRunning) {
-                    wakeLock.acquire(state.totalRemainingMillis + 60_000)
+                    if (!wakeLock.isHeld || lastWakeLockPhase != state.index to state.phaseEndsAtMillis) {
+                        wakeLock.acquire(state.totalRemainingMillis + 60_000)
+                        lastWakeLockPhase = state.index to state.phaseEndsAtMillis
+                    }
                 } else if (wakeLock.isHeld) {
                     wakeLock.release()
                 }
@@ -143,11 +147,16 @@ class TimerService : LifecycleService() {
         val running: Boolean = false,
         val phaseTotal: Long = 0,
         val endsAt: Long? = null,
+        /** Ab Android 16 sekündlich, damit Fortschrittsbalken und Statusleisten-Chip mitlaufen. */
+        val second: Int? = null,
     ) {
         companion object {
             fun of(s: TimerState) = when (s) {
                 TimerState.Idle -> NotificationKey(0)
-                is TimerState.Active -> NotificationKey(1, s.index, s.isRunning, s.phaseTotalMillis, s.phaseEndsAtMillis)
+                is TimerState.Active -> NotificationKey(
+                    1, s.index, s.isRunning, s.phaseTotalMillis, s.phaseEndsAtMillis,
+                    second = if (TimerNotifications.supportsLiveUpdates && s.isRunning) s.remainingSec else null,
+                )
                 is TimerState.Finished -> NotificationKey(2)
             }
         }

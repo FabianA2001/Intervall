@@ -6,6 +6,7 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import androidx.core.app.NotificationCompat
 import de.fabian.intervall.MainActivity
 import de.fabian.intervall.R
@@ -71,6 +72,7 @@ class TimerNotifications(private val context: Context) {
             )
             .addAction(R.drawable.ic_skip_next, "Nächste", serviceIntent(TimerService.ACTION_NEXT))
             .addAction(R.drawable.ic_stop, "Stopp", serviceIntent(TimerService.ACTION_STOP))
+        if (supportsLiveUpdates) applyLiveUpdate(builder, s)
         if (s.isRunning) {
             builder.setUsesChronometer(true)
                 .setChronometerCountDown(true)
@@ -80,6 +82,28 @@ class TimerNotifications(private val context: Context) {
             builder.setShowWhen(false)
         }
         return builder.build()
+    }
+
+    /**
+     * Android 16+: segmentierter Fortschritt (ein Segment pro Phase in Phasenfarbe) und
+     * Anfrage als „Live Update“. Promoted-Benachrichtigungen dürfen nicht colorized sein.
+     */
+    private fun applyLiveUpdate(builder: NotificationCompat.Builder, s: TimerState.Active) {
+        val segments = s.phases.map { phase ->
+            NotificationCompat.ProgressStyle.Segment(phase.durationSec.coerceAtLeast(1))
+                .setColor(PhaseColors.argb(phase.type))
+        }
+        val total = s.phases.sumOf { it.durationSec.coerceAtLeast(1) }
+        val elapsedPlanned = s.phases.take(s.index).sumOf { it.durationSec.coerceAtLeast(1) }
+        val inPhase = s.phase.durationSec - s.remainingSec.coerceAtMost(s.phase.durationSec)
+        val style = NotificationCompat.ProgressStyle()
+            .setProgressSegments(segments)
+            .setStyledByProgress(true)
+            .setProgress((elapsedPlanned + inPhase).coerceIn(0, total))
+        builder.setStyle(style)
+            .setColorized(false)
+            .setRequestPromotedOngoing(true)
+            .setShortCriticalText(if (s.isRunning) formatDuration(s.remainingSec) else "Pause")
     }
 
     private fun finished(s: TimerState.Finished): Notification = base()
@@ -110,6 +134,9 @@ class TimerNotifications(private val context: Context) {
     }
 
     companion object {
+        /** Live Updates und ProgressStyle gibt es ab Android 16 (API 36). */
+        val supportsLiveUpdates: Boolean get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA
+
         fun intents(context: Context) = Intents(context.applicationContext)
 
         const val CHANNEL_ID = "timer"
