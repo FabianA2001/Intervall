@@ -7,6 +7,7 @@ import de.fabian.intervall.data.EditorStore
 import de.fabian.intervall.data.IntervallDatabase
 import de.fabian.intervall.data.ProfileRepository
 import de.fabian.intervall.data.WorkoutLauncher
+import de.fabian.intervall.service.ShortcutPublisher
 import de.fabian.intervall.service.TimerController
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -27,4 +28,5 @@ class AppContainer(context: Context) {
     val editor by lazy { EditorStore(preferences, appScope) }
     val timer by lazy { TimerController(appContext) }
     val launcher by lazy { WorkoutLauncher(profiles, preferences, appScope, timer::start) }
+    val shortcuts by lazy { ShortcutPublisher(appContext, profiles, preferences) }
 }

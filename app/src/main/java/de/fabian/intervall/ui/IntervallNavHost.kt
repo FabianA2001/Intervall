@@ -1,12 +1,7 @@
 package de.fabian.intervall.ui
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
@@ -15,8 +10,11 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import de.fabian.intervall.ui.home.HomeScreen
 import de.fabian.intervall.ui.home.HomeViewModel
+import de.fabian.intervall.ui.home.NotificationsOffBanner
 import de.fabian.intervall.ui.profiles.ProfilesScreen
 import de.fabian.intervall.ui.profiles.ProfilesViewModel
+import de.fabian.intervall.ui.settings.SettingsScreen
+import de.fabian.intervall.ui.settings.SettingsViewModel
 import de.fabian.intervall.ui.timer.TimerScreen
 import de.fabian.intervall.ui.timer.TimerViewModel
 import kotlinx.coroutines.flow.Flow
@@ -63,6 +61,7 @@ fun IntervallNavHost(
                     onStarted = ::openTimer,
                     onOpenProfiles = { backStack.add(ProfilesRoute) },
                     onOpenSettings = { backStack.add(SettingsRoute) },
+                    topBanner = { NotificationsOffBanner() },
                 )
             }
             entry<ProfilesRoute> {
@@ -76,16 +75,17 @@ fun IntervallNavHost(
             entry<TimerRoute> {
                 TimerScreen(
                     viewModel = appViewModel { TimerViewModel(it) },
+                    settingsViewModel = appViewModel { SettingsViewModel(it) },
                     onClose = ::closeTimer,
                     isInPip = isInPip,
                 )
             }
-            entry<SettingsRoute> { Placeholder("Einstellungen") }
+            entry<SettingsRoute> {
+                SettingsScreen(
+                    viewModel = appViewModel { SettingsViewModel(it) },
+                    onBack = { backStack.removeLastOrNull() },
+                )
+            }
         },
     )
-}
-
-@Composable
-private fun Placeholder(name: String) {
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text(name) }
 }

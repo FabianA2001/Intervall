@@ -1,7 +1,6 @@
 package de.fabian.intervall.ui.timer
 
 import android.Manifest
-import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
@@ -66,23 +65,31 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.fabian.intervall.domain.TimerState
 import de.fabian.intervall.domain.formatDuration
 import de.fabian.intervall.ui.TabularNumbers
+import de.fabian.intervall.ui.SystemSettings
 import de.fabian.intervall.ui.buildPipParams
+import de.fabian.intervall.ui.settings.SettingsViewModel
 import de.fabian.intervall.ui.theme.PhaseColors
 
 private val OnPhase = Color.White
 private val OnPhaseMuted = Color.White.copy(alpha = 0.8f)
 
 @Composable
-fun TimerScreen(viewModel: TimerViewModel, onClose: () -> Unit, isInPip: Boolean = false) {
+fun TimerScreen(
+    viewModel: TimerViewModel,
+    settingsViewModel: SettingsViewModel,
+    onClose: () -> Unit,
+    isInPip: Boolean = false,
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    var permissionDone by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(state) { if (state == TimerState.Idle) onClose() }
-    RequestNotificationPermissionOnce()
+    RequestNotificationPermissionOnce { permissionDone = true }
+    if (!isInPip) BatteryHint(settingsViewModel, enabled = permissionDone && state is TimerState.Active)
     PipParamsEffect(state)
 
     when (val s = state) {
@@ -396,15 +403,14 @@ private fun KeepScreenOn(enabled: Boolean) {
 }
 
 @Composable
-private fun RequestNotificationPermissionOnce() {
+private fun RequestNotificationPermissionOnce(onDone: () -> Unit) {
     val context = LocalContext.current
     var asked by rememberSaveable { mutableStateOf(false) }
-    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { onDone() }
     LaunchedEffect(Unit) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return@LaunchedEffect
-        val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
-            PackageManager.PERMISSION_GRANTED
-        if (!granted && !asked) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || SystemSettings.notificationsAllowed(context)) {
+            onDone()
+        } else if (!asked) {
             asked = true
             launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
         }

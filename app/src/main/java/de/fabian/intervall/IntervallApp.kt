@@ -9,5 +9,6 @@ class IntervallApp : Application() {
     override fun onCreate() {
         super.onCreate()
         container = AppContainer(this)
+        container.shortcuts.start(container.appScope)
     }
 }
