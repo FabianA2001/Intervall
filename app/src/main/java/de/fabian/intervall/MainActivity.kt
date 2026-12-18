@@ -11,6 +11,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import de.fabian.intervall.domain.TimerState
 import de.fabian.intervall.ui.IntervallNavHost
+import de.fabian.intervall.ui.rememberIsInPipMode
 import de.fabian.intervall.ui.theme.IntervallTheme
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -18,6 +19,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 class MainActivity : ComponentActivity() {
     private val container by lazy { (application as IntervallApp).container }
     private val openTimerRequests = Channel<Unit>(Channel.CONFLATED)
+    private val openTimerFlow = openTimerRequests.receiveAsFlow()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -28,7 +30,8 @@ class MainActivity : ComponentActivity() {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                     IntervallNavHost(
                         timerActive = timerActive,
-                        openTimerRequests = openTimerRequests.receiveAsFlow(),
+                        openTimerRequests = openTimerFlow,
+                        isInPip = rememberIsInPipMode(),
                     )
                 }
             }

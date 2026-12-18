@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateColorAsState
@@ -70,6 +71,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.fabian.intervall.domain.TimerState
 import de.fabian.intervall.domain.formatDuration
 import de.fabian.intervall.ui.TabularNumbers
+import de.fabian.intervall.ui.buildPipParams
 import de.fabian.intervall.ui.theme.PhaseColors
 
 private val OnPhase = Color.White
@@ -81,6 +83,7 @@ fun TimerScreen(viewModel: TimerViewModel, onClose: () -> Unit, isInPip: Boolean
 
     LaunchedEffect(state) { if (state == TimerState.Idle) onClose() }
     RequestNotificationPermissionOnce()
+    PipParamsEffect(state)
 
     when (val s = state) {
         is TimerState.Active -> {
@@ -355,6 +358,30 @@ private fun PipContent(s: TimerState.Active) {
 private fun PipFinished() {
     Box(Modifier.fillMaxSize().background(PhaseColors.Finished), contentAlignment = Alignment.Center) {
         Text("Fertig", color = OnPhase, fontSize = 36.sp, fontWeight = FontWeight.Bold)
+    }
+}
+
+/**
+ * Hält die PiP-Parameter aktuell: Auto-PiP nur, solange ein Workout aktiv ist und
+ * dieser Bildschirm angezeigt wird.
+ */
+@Composable
+private fun PipParamsEffect(state: TimerState) {
+    val activity = LocalActivity.current ?: return
+    val key = when (state) {
+        is TimerState.Active -> if (state.isRunning) 1 else 2
+        is TimerState.Finished -> 3
+        TimerState.Idle -> 0
+    }
+    DisposableEffect(key) {
+        val autoEnter = state is TimerState.Active
+        val bounds = android.graphics.Rect().also { activity.window.decorView.getGlobalVisibleRect(it) }
+        runCatching { activity.setPictureInPictureParams(buildPipParams(activity, state, autoEnter, bounds)) }
+        onDispose {
+            runCatching {
+                activity.setPictureInPictureParams(buildPipParams(activity, TimerState.Idle, false, null))
+            }
+        }
     }
 }
 

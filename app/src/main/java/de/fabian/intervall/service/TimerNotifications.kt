@@ -97,14 +97,21 @@ class TimerNotifications(private val context: Context) {
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
 
-    fun serviceIntent(action: String): PendingIntent = PendingIntent.getService(
-        context,
-        action.hashCode(),
-        Intent(context, TimerService::class.java).setAction(action),
-        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-    )
+    private fun serviceIntent(action: String): PendingIntent = intents(context).service(action)
+
+    /** PendingIntents für Aktionen am Service (Benachrichtigung und PiP). */
+    class Intents(private val context: Context) {
+        fun service(action: String): PendingIntent = PendingIntent.getService(
+            context,
+            action.hashCode(),
+            Intent(context, TimerService::class.java).setAction(action),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+    }
 
     companion object {
+        fun intents(context: Context) = Intents(context.applicationContext)
+
         const val CHANNEL_ID = "timer"
         const val NOTIFICATION_ID = 1
     }
